@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VenueVerse — Venue Calendar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background: #f8f4ee;
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: #0b0f14;
+      padding: 0 32px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand {
+      font-size: 30px;
+      font-weight: 900;
+      color: white;
+    }
+
+    .nav-brand span { color: #f0c040; }
+
+    .nav-links { display:flex; gap:24px; align-items:center; }
+
+    .nav-links a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nav-links a.active { color: #f0c040; border-bottom: 2px solid #f0c040; padding-bottom: 2px; }
+    .nav-links a:hover  { color: white; }
+
+    .nav-user { font-size: 12px; color: #4b5563; font-family: monospace; }
+
+    .page-wrap { max-width: 1100px; margin: 0 auto; padding: 32px 16px; }
+
+    .page-title { font-size: 22px; font-weight: 800; color: #0b0f14; margin-bottom: 4px; }
+    .page-sub   { font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+
+    /* FILTER BAR */
+    .filter-bar {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6b7280;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .filter-bar select {
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: #0b0f14;
+      background: #fafaf8;
+      cursor: pointer;
+    }
+
+    .filter-bar select:focus {
+      outline: none;
+      border-color: #c49a1a;
+    }
+
+    /* LEGEND */
+    .legend {
+      display: flex;
+      gap: 20px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* CALENDAR CARD */
+    .cal-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    /* FullCalendar overrides */
+    .fc .fc-toolbar-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0b0f14;
+    }
+
+    .fc .fc-button {
+      background: #0b0f14 !important;
+      border: none !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      padding: 6px 14px !important;
+      border-radius: 6px !important;
+    }
+
+    .fc .fc-button:hover {
+      background: #1a2535 !important;
+    }
+
+    .fc .fc-button-active {
+      background: #c49a1a !important;
+    }
+
+    .fc .fc-daygrid-day-number {
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .fc .fc-day-today {
+      background: #fef9e7 !important;
+    }
+
+    .fc .fc-event {
+      border: none !important;
+      border-radius: 4px !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      padding: 2px 6px !important;
+      cursor: pointer !important;
+    }
+
+    .fc .fc-col-header-cell-cushion {
+      font-weight: 700;
+      font-size: 12px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* EVENT POPUP */
+    .event-popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      border-radius: 12px;
+      padding: 28px;
+      width: 340px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      z-index: 1000;
+      border-top: 4px solid #c49a1a;
+    }
+
+    .event-popup.show { display: block; }
+
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.3);
+      z-index: 999;
+    }
+
+    .popup-overlay.show { display: block; }
+
+    .popup-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0b0f14;
+      margin-bottom: 16px;
+    }
+
+    .popup-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .popup-icon { font-size: 16px; min-width: 20px; }
+    .popup-val  { color: #0b0f14; flex: 1; }
+    .popup-key  { color: #9ca3af; font-size: 11px; margin-bottom: 1px; }
+
+    .popup-close {
+      width: 100%;
+      background: #0b0f14;
+      color: #f0c040;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    I<div class="nav-brand" style="display:flex; align-items:center; gap:10px;">
+
+      <img src="{{ url_for('static', filename='images/gsss_crop.jpg') }}"
+           alt="Logo"
+           style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
+  
+      <div>
+          Venue<span>Verse</span>
+      </div>
+  
+  </div>
+    <div class="nav-links">
+      {% if session['role'] == 'admin' %}
+        <a href="/admin">Dashboard</a>
+        <a href="/calendar" class="active">Calendar</a>
+        <a href="/logout">Logout</a>
+      {% else %}
+        <a href="/faculty">Book Venue</a>
+        <a href="/calendar" class="active">Calendar</a>
+        <a href="/logout">Logout</a>
+      {% endif %}
+    </div>
+    <div class="nav-user">📅 {{ session['name'] }}</div>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="page-title">📅 Venue Availability Calendar</div>
+    <div class="page-sub">Click any booking to see full details.</div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <span class="filter-label">Filter by Venue:</span>
+      <select id="venueFilter" onchange="filterCalendar()">
+        <option value="all">All Venues</option>
+        {% for venue in venues %}
+        <option value="{{ venue.venue_id }}">{{ venue.name }}</option>
+        {% endfor %}
+      </select>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#1a6b5a"></div>
+          Confirmed
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#d97706"></div>
+          Pending
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#991b1b"></div>
+          Rejected
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="cal-card">
+      <div id="calendar"></div>
+    </div>
+  </div>
+
+  <!-- EVENT POPUP OVERLAY -->
+  <div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+
+  <!-- EVENT DETAIL POPUP -->
+  <div class="event-popup" id="eventPopup">
+    <div class="popup-title" id="popupTitle">Event Details</div>
+    <div class="popup-row">
+      <span class="popup-icon">🏛️</span>
+      <div><div class="popup-key">VENUE</div><div class="popup-val" id="popupVenue"></div></div>
+    </div>
+    <div class="popup-row">
+      <span class="popup-icon">👤</span>
+      <div><div class="popup-key">FACULTY</div><div class="popup-val" id="popupFaculty"></div></div>
+    </div>
+    <div class="popup-row">
+      <span class="popup-icon">📅</span>
+      <div><div class="popup-key">DATE</div><div class="popup-val" id="popupDate"></div></div>
+    </div>
+    <div class="popup-row">
+      <span class="popup-icon">⏰</span>
+      <div><div class="popup-key">TIME</div><div class="popup-val" id="popupTime"></div></div>
+    </div>
+    <div class="popup-row">
+      <span class="popup-icon">👥</span>
+      <div><div class="popup-key">ATTENDEES</div><div class="popup-val" id="popupCount"></div></div>
+    </div>
+    <div class="popup-row">
+      <span class="popup-icon">🏷️</span>
+      <div><div class="popup-key">STATUS</div><div class="popup-val" id="popupStatus"></div></div>
+    </div>
+    <button class="popup-close" onclick="closePopup()">Close</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script>
+    // All bookings from Flask
+    const allEvents = {{ events | tojson }};
+    let calendar;
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const calEl = document.getElementById('calendar');
+
+      calendar = new FullCalendar.Calendar(calEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+          left:   'prev,next today',
+          center: 'title',
+          right:  'dayGridMonth,timeGridWeek,listWeek'
+        },
+        events: allEvents,
+        eventClick: function(info) {
+          showPopup(info.event);
+        },
+        eventMouseEnter: function(info) {
+          info.el.style.opacity = '0.85';
+          info.el.style.transform = 'scale(1.02)';
+        },
+        eventMouseLeave: function(info) {
+          info.el.style.opacity = '1';
+          info.el.style.transform = 'scale(1)';
+        },
+        height: 'auto',
+        nowIndicator: true,
+      });
+
+      calendar.render();
+    });
+
+    function showPopup(event) {
+      const p = event.extendedProps;
+      document.getElementById('popupTitle').textContent = event.title;
+      document.getElementById('popupVenue').textContent   = p.venue_name;
+      document.getElementById('popupFaculty').textContent = p.faculty_name;
+      document.getElementById('popupDate').textContent    = p.date;
+      document.getElementById('popupTime').textContent    = p.start_time + ' – ' + p.end_time;
+      document.getElementById('popupCount').textContent   = p.expected_count + ' attendees';
+      document.getElementById('popupStatus').textContent  = p.status.toUpperCase();
+      document.getElementById('eventPopup').classList.add('show');
+      document.getElementById('popupOverlay').classList.add('show');
+    }
+
+    function closePopup() {
+      document.getElementById('eventPopup').classList.remove('show');
+      document.getElementById('popupOverlay').classList.remove('show');
+    }
+
+    function filterCalendar() {
+      const val = document.getElementById('venueFilter').value;
+      if (val === 'all') {
+        calendar.removeAllEvents();
+        calendar.addEventSource(allEvents);
+      } else {
+        const filtered = allEvents.filter(e => String(e.venue_id) === val);
+        calendar.removeAllEvents();
+        calendar.addEventSource(filtered);
+      }
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VenueVerse — All Bookings</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#f8f4ee; font-family:'Segoe UI',sans-serif; min-height:100vh; }
+
+    .navbar {
+      background:#0b0f14; padding:0 32px; height:80px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .nav-brand { font-size:30px; font-weight:900; color:white; }
+    .nav-brand span { color:#f0c040; }
+    .nav-links { display:flex; gap:24px; align-items:center; }
+    .nav-links a { color:#6b7280; text-decoration:none; font-size:13px; font-weight:500; }
+    .nav-links a.active { color:#f0c040; border-bottom:2px solid #f0c040; padding-bottom:2px; }
+    .nav-links a:hover { color:white; }
+    .nav-user { font-size:12px; color:#4b5563; font-family:monospace; }
+
+    .page-wrap { max-width:1100px; margin:0 auto; padding:32px 16px; }
+    .page-title { font-size:22px; font-weight:800; color:#0b0f14; margin-bottom:4px; }
+    .page-sub   { font-size:13px; color:#6b7280; margin-bottom:24px; }
+
+    /* SEARCH BAR */
+    .search-bar {
+      background:white; border:1px solid #e5e7eb;
+      border-radius:10px; padding:14px 20px;
+      margin-bottom:20px; display:flex; gap:12px;
+      align-items:center; flex-wrap:wrap;
+    }
+
+    .search-bar input, .search-bar select {
+      border:1px solid #e5e7eb; border-radius:6px;
+      padding:8px 14px; font-size:13px; color:#0b0f14;
+      background:#fafaf8;
+    }
+
+    .search-bar input:focus, .search-bar select:focus {
+      outline:none; border-color:#c49a1a;
+    }
+
+    .search-bar input { flex:1; min-width:200px; }
+
+    /* TABLE */
+    .table-card {
+      background:white; border:1px solid #e5e7eb;
+      border-radius:10px; overflow:hidden;
+      box-shadow:0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    .table-head {
+      background:#0b0f14; padding:14px 20px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+
+    .table-head-title { font-size:13px; font-weight:700; color:#f0c040; letter-spacing:1px; }
+    .table-head-count { font-size:11px; color:#4b5563; font-family:monospace; }
+
+    table { width:100%; border-collapse:collapse; }
+
+    th {
+      background:#f8f4ee; font-size:11px; font-weight:700;
+      color:#6b7280; letter-spacing:1px; text-transform:uppercase;
+      padding:10px 16px; text-align:left; border-bottom:1px solid #e5e7eb;
+    }
+
+    td {
+      padding:13px 16px; font-size:13px; color:#0b0f14;
+      border-bottom:1px solid #f3f4f6; vertical-align:middle;
+    }
+
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:#fafaf8; }
+
+    .badge-pending   { background:#fef3c7; color:#92400e; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; }
+    .badge-confirmed { background:#d1fae5; color:#065f46; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; }
+    .badge-rejected  { background:#fee2e2; color:#991b1b; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; }
+
+    .empty-state { text-align:center; padding:40px; color:#9ca3af; font-size:13px; }
+
+    .export-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      background:#0b0f14; color:#f0c040;
+      border:1.5px solid #c49a1a; padding:9px 18px;
+      border-radius:6px; font-size:13px; font-weight:700;
+      text-decoration:none; letter-spacing:0.5px;
+    }
+
+    .export-btn:hover { background:#c49a1a; color:#0b0f14; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    I<div class="nav-brand" style="display:flex; align-items:center; gap:10px;">
+
+      <img src="{{ url_for('static', filename='images/gsss_crop.jpg') }}"
+           alt="Logo"
+           style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
+  
+      <div>
+          Venue<span>Verse</span>
+      </div>
+  
+  </div>
+    <div class="nav-links">
+      <a href="/admin">Dashboard</a>
+      <a href="/calendar">Calendar</a>
+      <a href="/admin/history" class="active">All Bookings</a>
+      <a href="/logout">Logout</a>
+    </div>
+    <div class="nav-user">🛡️ {{ session['name'] }} · ADMIN</div>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="page-title">📋 All Bookings History</div>
+    <div class="page-sub">Complete record of every booking request.</div>
+
+    <!-- SEARCH + EXPORT -->
+    <div class="search-bar">
+      <input type="text" id="searchInput"
+             placeholder="🔍 Search by faculty, venue, event..."
+             onkeyup="filterTable()">
+
+      <select id="statusFilter" onchange="filterTable()">
+        <option value="all">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="rejected">Rejected</option>
+      </select>
+
+      <a href="/admin/export" class="export-btn">📁 Export Excel</a>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      <div class="table-head">
+        <span class="table-head-title">📋 ALL BOOKINGS</span>
+        <span class="table-head-count" id="countLabel">
+          {{ bookings|length }} total records
+        </span>
+      </div>
+
+      {% if bookings %}
+      <table id="bookingsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Faculty</th>
+            <th>Dept</th>
+            <th>Venue</th>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td><b>#{{ b.booking_id }}</b></td>
+            <td><b>{{ b.faculty_name }}</b></td>
+            <td>{{ b.dept }}</td>
+            <td>{{ b.venue_name }}</td>
+            <td>{{ b.event_name }}</td>
+            <td>{{ b.date }}</td>
+            <td>{{ b.start_time }} – {{ b.end_time }}</td>
+            <td>
+              <span class="badge-{{ b.status }}">
+                {{ b.status.upper() }}
+              </span>
+            </td>
+            <td style="color:#9ca3af; font-size:12px;">
+              {{ b.reject_reason or '—' }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">No bookings found yet.</div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <script>
+    function filterTable() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const rows   = document.querySelectorAll('#bookingsTable tbody tr');
+      let visible  = 0;
+
+      rows.forEach(row => {
+        const text       = row.textContent.toLowerCase();
+        const rowStatus  = row.querySelector('td:nth-child(8)')
+                              .textContent.trim().toLowerCase();
+        const matchText  = text.includes(search);
+        const matchStatus= status === 'all' || rowStatus.includes(status);
+
+        if (matchText && matchStatus) {
+          row.style.display = '';
+          visible++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      document.getElementById('countLabel').textContent =
+        visible + ' records shown';
+    }
+  </script>
+
+</body>
+</html>

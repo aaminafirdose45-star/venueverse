@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VenueVerse — My Bookings</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#f8f4ee; font-family:'Segoe UI',sans-serif; min-height:100vh; }
+
+    .navbar {
+      background:#0b0f14; padding:0 32px; height:80px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .nav-brand { font-size:30px; font-weight:900; color:white; }
+    .nav-brand span { color:#f0c040; }
+    .nav-links { display:flex; gap:24px; align-items:center; }
+    .nav-links a { color:#6b7280; text-decoration:none; font-size:13px; font-weight:500; }
+    .nav-links a.active { color:#f0c040; border-bottom:2px solid #f0c040; padding-bottom:2px; }
+    .nav-links a:hover { color:white; }
+    .nav-user { font-size:12px; color:#4b5563; font-family:monospace; }
+
+    .page-wrap { max-width:900px; margin:0 auto; padding:32px 16px; }
+    .page-title { font-size:22px; font-weight:800; color:#0b0f14; margin-bottom:4px; }
+    .page-sub   { font-size:13px; color:#6b7280; margin-bottom:24px; }
+
+    /* STAT CARDS */
+    .stats-row {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:12px; margin-bottom:24px;
+    }
+
+    .stat-card {
+      background:white; border:1px solid #e5e7eb;
+      border-radius:10px; padding:18px; text-align:center;
+    }
+
+    .stat-card.pending  { border-top:3px solid #d97706; }
+    .stat-card.confirmed{ border-top:3px solid #1a6b5a; }
+    .stat-card.rejected { border-top:3px solid #991b1b; }
+
+    .stat-num { font-size:28px; font-weight:900; line-height:1; margin-bottom:4px; }
+    .stat-card.pending   .stat-num { color:#d97706; }
+    .stat-card.confirmed .stat-num { color:#1a6b5a; }
+    .stat-card.rejected  .stat-num { color:#991b1b; }
+    .stat-label { font-size:11px; font-weight:700; color:#9ca3af; letter-spacing:1px; text-transform:uppercase; }
+
+    /* TABLE */
+    .table-card {
+      background:white; border:1px solid #e5e7eb;
+      border-radius:10px; overflow:hidden;
+      box-shadow:0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    .table-head {
+      background:#0b0f14; padding:14px 20px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+
+    .table-head-title { font-size:13px; font-weight:700; color:#f0c040; letter-spacing:1px; }
+    .table-head-count { font-size:11px; color:#4b5563; font-family:monospace; }
+
+    table { width:100%; border-collapse:collapse; }
+
+    th {
+      background:#f8f4ee; font-size:11px; font-weight:700;
+      color:#6b7280; letter-spacing:1px; text-transform:uppercase;
+      padding:10px 16px; text-align:left; border-bottom:1px solid #e5e7eb;
+    }
+
+    td {
+      padding:14px 16px; font-size:13px; color:#0b0f14;
+      border-bottom:1px solid #f3f4f6; vertical-align:middle;
+    }
+
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:#fafaf8; }
+
+    .badge-pending   { background:#fef3c7; color:#92400e; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; }
+    .badge-confirmed { background:#d1fae5; color:#065f46; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; }
+    .badge-rejected  { background:#fee2e2; color:#991b1b; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; }
+
+    .reject-reason { font-size:11px; color:#9ca3af; margin-top:3px; }
+
+    .empty-state {
+      text-align:center; padding:48px; color:#9ca3af; font-size:13px;
+    }
+
+    .btn-new {
+      display:inline-flex; align-items:center; gap:8px;
+      background:#0b0f14; color:#f0c040;
+      border:1.5px solid #c49a1a; padding:9px 18px;
+      border-radius:6px; font-size:13px; font-weight:700;
+      text-decoration:none; margin-bottom:24px;
+      transition: all 0.2s;
+    }
+
+    .btn-new:hover { background:#c49a1a; color:#0b0f14; }
+
+    @media(max-width:600px) {
+      .stats-row { grid-template-columns:repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    I<div class="nav-brand" style="display:flex; align-items:center; gap:10px;">
+
+        <img src="{{ url_for('static', filename='images/gsss_crop.jpg') }}"
+             alt="Logo"
+             style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
+    
+        <div>
+            Venue<span>Verse</span>
+        </div>
+    
+    </div>
+    <div class="nav-links">
+      <a href="/faculty">Book Venue</a>
+      <a href="/calendar">Calendar</a>
+      <a href="/my-bookings" class="active">My Bookings</a>
+      <a href="/logout">Logout</a>
+    </div>
+    <div class="nav-user">👤 {{ session['name'] }}</div>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="page-title">📋 My Bookings</div>
+    <div class="page-sub">All your venue booking requests and their status.</div>
+
+    <a href="/faculty" class="btn-new">➕ New Booking Request</a>
+
+    <!-- STATS -->
+    {% set pending_count   = bookings | selectattr('status','equalto','pending')   | list | length %}
+    {% set confirmed_count = bookings | selectattr('status','equalto','confirmed') | list | length %}
+    {% set rejected_count  = bookings | selectattr('status','equalto','rejected')  | list | length %}
+
+    <div class="stats-row">
+      <div class="stat-card pending">
+        <div class="stat-num">{{ pending_count }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card confirmed">
+        <div class="stat-num">{{ confirmed_count }}</div>
+        <div class="stat-label">Confirmed</div>
+      </div>
+      <div class="stat-card rejected">
+        <div class="stat-num">{{ rejected_count }}</div>
+        <div class="stat-label">Rejected</div>
+      </div>
+    </div>
+
+    <!-- BOOKINGS TABLE -->
+    <div class="table-card">
+      <div class="table-head">
+        <span class="table-head-title">📋 ALL MY REQUESTS</span>
+        <span class="table-head-count">{{ bookings|length }} total</span>
+      </div>
+
+      {% if bookings %}
+      <table>
+        <thead>
+          <tr>
+            <th>Ref</th>
+            <th>Venue</th>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td><b>#BK{{ b.booking_id }}</b></td>
+            <td><b>{{ b.venue_name }}</b></td>
+            <td>{{ b.event_name }}</td>
+            <td>{{ b.date }}</td>
+            <td>{{ b.start_time }} – {{ b.end_time }}</td>
+            <td>
+              <span class="badge-{{ b.status }}">
+                {{ b.status.upper() }}
+              </span>
+              {% if b.status == 'rejected' and b.reject_reason %}
+              <div class="reject-reason">📝 {{ b.reject_reason }}</div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        📭 No bookings yet!
+        <br><br>
+        <a href="/faculty" class="btn-new">➕ Submit Your First Booking</a>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+</body>
+</html>

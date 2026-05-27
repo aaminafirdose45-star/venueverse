@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VenueVerse — Book a Venue</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    <a href="/my-bookings" class="btn">
+    My Bookings
+</a>
+    body {
+      background: #f8f4ee;
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    .navbar {
+      background: #0b0f14;
+      padding: 0 32px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand {
+      font-size: 30px;
+      font-weight: 900;
+      color: white;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-brand span { color: #f0c040; }
+
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+
+    .nav-links a {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nav-links a.active { color: #f0c040; border-bottom: 2px solid #f0c040; padding-bottom: 2px; }
+    .nav-links a:hover  { color: white; }
+
+    .nav-user {
+      font-size: 12px;
+      color: #4b5563;
+      font-family: monospace;
+    }
+
+    /* PAGE */
+    .page-wrap { max-width: 800px; margin: 0 auto; padding: 32px 16px; }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0b0f14;
+      margin-bottom: 4px;
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 28px;
+    }
+
+    /* FORM CARD */
+    .form-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    .form-section {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .form-control, .form-select {
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #0b0f14;
+      background: #fafaf8;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: #c49a1a;
+      box-shadow: 0 0 0 3px rgba(196,154,26,0.1);
+      background: white;
+    }
+
+    .btn-submit {
+      background: #0b0f14;
+      color: #f0c040;
+      border: 1.5px solid #c49a1a;
+      border-radius: 6px;
+      padding: 13px 32px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      width: 100%;
+      margin-top: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-submit:hover {
+      background: #c49a1a;
+      color: #0b0f14;
+    }
+
+    /* ALERTS */
+    .alert-success {
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .alert-danger {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    /* MY BOOKINGS TABLE */
+    .bookings-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    .bookings-head {
+      background: #0b0f14;
+      padding: 14px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f0c040;
+      letter-spacing: 1px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th {
+      background: #f8f4ee;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6b7280;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    td {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #0b0f14;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafaf8; }
+
+    .badge-pending   { background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+    .badge-confirmed { background:#d1fae5; color:#065f46; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+    .badge-rejected  { background:#fee2e2; color:#991b1b; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: #9ca3af;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand" style="display:flex; align-items:center; gap:10px;">
+
+      <img src="{{ url_for('static', filename='images/gsss_crop.jpg') }}"
+           alt="Logo"
+           style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
+  
+      <div>
+          Venue<span>Verse</span>
+      </div>
+  
+  </div>
+    <div class="nav-links">
+      <a href="/faculty" class="active">Book Venue</a>
+      <a href="/calendar">calendar</a>
+      <a href="/my-bookings">My Bookings</a>
+      <a href="/logout">Logout</a>
+    </div>
+    <div class="nav-user">👤 {{ session['name'] }} · {{ session['role'].upper() }}</div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <div class="page-title">📝 New Venue Booking Request</div>
+    <div class="page-sub">Fill all fields and submit for admin approval.</div>
+
+    <!-- ALERTS -->
+    {% if success %}
+    <div class="alert-success">✅ {{ success }}</div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert-danger">❌ {{ error }}</div>
+    {% endif %}
+
+    {% if conflict %}
+    <div class="alert-warning">⚠️ {{ conflict }}</div>
+    {% endif %}
+
+    <!-- BOOKING FORM -->
+    <div class="form-card">
+      <div class="form-section">Venue Details</div>
+
+      <form method="POST" action="/book">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Venue</label>
+            <select name="venue_id" class="form-select" required>
+              <option value="">-- Select Venue --</option>
+              {% for venue in venues %}
+              <option value="{{ venue.venue_id }}">{{ venue.name }} — {{ venue.location }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Event Date</label>
+            <input type="date" name="date" class="form-control" required
+                   min="{{ today }}">
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Start Time</label>
+            <input type="time" name="start_time" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">End Time</label>
+            <input type="time" name="end_time" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Event Name</label>
+          <input type="text" name="event_name" class="form-control"
+                 placeholder="e.g. Guest Lecture — AI Trends" required>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Expected Attendees</label>
+            <input type="number" name="expected_count" class="form-control"
+                   placeholder="e.g. 120" min="1" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Equipment Needed</label>
+            <input type="text" name="equipment" class="form-control"
+                   placeholder="e.g. Projector, Mic, AC">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">SUBMIT BOOKING REQUEST →</button>
+      </form>
+    </div>
+
+    <!-- MY RECENT BOOKINGS -->
+    <div class="bookings-card">
+      <div class="bookings-head">📋 My Recent Bookings</div>
+      {% if bookings %}
+      <table>
+        <thead>
+          <tr>
+            <th>Venue</th>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td><b>{{ b.venue_name }}</b></td>
+            <td>{{ b.event_name }}</td>
+            <td>{{ b.date }}</td>
+            <td>{{ b.start_time }} – {{ b.end_time }}</td>
+            <td>
+              <span class="badge-{{ b.status }}">{{ b.status.upper() }}</span>
+              {% if b.status == 'rejected' and b.reject_reason %}
+              <div style="font-size:11px; color:#9ca3af; margin-top:2px;">{{ b.reject_reason }}</div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">No bookings yet. Submit your first request above! 👆</div>
+      {% endif %}
+    </div>
+
+  </div>
+
+</body>
+</html>
